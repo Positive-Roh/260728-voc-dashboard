@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urbanside CX 리포트 · 2026년 7월 팀장 미팅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  if (typeof Chart === 'undefined') {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');
+  }
+</script>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f8fa; --surface2:#eef0f4; --border:#e2e5eb;
+    --text:#1a1d24; --muted:#7a8291;
+    --kr:#2f6fed; --jp:#e8593c; --accent:#6a4cf5;
+    --green:#1fa972; --yellow:#d9a71e; --red:#e0394b; --orange:#e6742f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'IBM Plex Sans KR', -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'Roboto Mono', monospace; }
+  header{
+    padding:28px 40px 22px; border-bottom:1px solid var(--border); background:var(--bg);
+    position:sticky; top:0; z-index:10;
+  }
+  .brand-row{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .brand{ font-size:13px; letter-spacing:.14em; color:var(--accent); font-weight:700; text-transform:uppercase; }
+  .report-title{ font-size:24px; font-weight:700; margin:6px 0 4px; }
+  .report-meta{ font-size:13px; color:var(--muted); }
+  .report-meta b{ color:var(--text); }
+  nav.tabs{
+    display:flex; gap:4px; padding:14px 40px 0; border-bottom:1px solid var(--border);
+    background:var(--bg); overflow-x:auto;
+  }
+  nav.tabs button{
+    appearance:none; border:none; background:transparent; cursor:pointer;
+    padding:10px 16px; font-family:inherit; font-size:14px; font-weight:600;
+    color:var(--muted); border-bottom:2px solid transparent; white-space:nowrap;
+  }
+  nav.tabs button.active{ color:var(--accent); border-bottom-color:var(--accent); }
+  main{ max-width:1180px; margin:0 auto; padding:28px 40px 80px; }
+  .panel{ display:none; }
+  .panel.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .section-label{
+    font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--muted);
+    text-transform:uppercase; margin:34px 0 12px; padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-label:first-of-type{ margin-top:0; }
+
+  .kpi-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .kpi-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:16px 18px; position:relative;
+  }
+  .kpi-tag{
+    display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px;
+    margin-bottom:8px; letter-spacing:.03em;
+  }
+  .tag-kr{ background:rgba(47,111,237,.12); color:var(--kr); }
+  .tag-jp{ background:rgba(232,89,60,.12); color:var(--jp); }
+  .tag-accent{ background:rgba(106,76,245,.12); color:var(--accent); }
+  .tag-green{ background:rgba(31,169,114,.12); color:var(--green); }
+  .tag-red{ background:rgba(224,57,75,.12); color:var(--red); }
+  .kpi-value{ font-size:26px; font-weight:700; font-family:'Roboto Mono',monospace; }
+  .kpi-label{ font-size:12.5px; color:var(--muted); margin-top:4px; line-height:1.4; }
+  .kpi-delta{ font-size:12px; font-weight:600; margin-top:6px; }
+  .up{ color:var(--red); } .down{ color:var(--kr); } .flat{ color:var(--muted); }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px 20px;
+  }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .chart-title{ font-size:13.5px; font-weight:700; margin-bottom:2px; }
+  .chart-sub{ font-size:12px; color:var(--muted); margin-bottom:12px; }
+  canvas{ max-width:100%; }
+
+  .market-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .market-card{
+    border-radius:10px; padding:16px 18px; border:1px solid var(--border); background:var(--surface);
+    border-top:3px solid var(--kr);
+  }
+  .market-card.jp{ border-top-color:var(--jp); }
+  .market-card h4{ margin:0 0 10px; font-size:14px; }
+  .market-card h4 .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--kr); margin-right:6px; }
+  .market-card.jp h4 .dot{ background:var(--jp); }
+  .mline{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px dashed var(--border); }
+  .mline:last-child{ border-bottom:none; }
+  .mline span:last-child{ font-family:'Roboto Mono',monospace; font-weight:600; }
+  .note-box{
+    background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+    padding:10px 14px; font-size:12.5px; color:var(--muted); line-height:1.6; margin-top:10px;
+  }
+  .note-box b{ color:var(--text); }
+
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th,td{ padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; }
+  th{ color:var(--muted); font-weight:600; font-size:12px; }
+  td.num, th.num{ text-align:right; font-family:'Roboto Mono',monospace; }
+  tr:last-child td{ border-bottom:none; }
+
+  .badge{ display:inline-block; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; }
+  .badge-up{ background:rgba(224,57,75,.1); color:var(--red); }
+  .badge-down{ background:rgba(47,111,237,.1); color:var(--kr); }
+  .badge-flat{ background:var(--surface2); color:var(--muted); }
+
+  .insight-card{ border:1px solid var(--border); border-radius:10px; padding:16px 18px; margin-bottom:12px; background:var(--surface); }
+  .insight-head{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .sev{ font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; }
+  .sev-critical{ background:rgba(224,57,75,.12); color:var(--red); }
+  .sev-high{ background:rgba(230,116,47,.12); color:var(--orange); }
+  .sev-monitor{ background:rgba(217,167,30,.14); color:var(--yellow); }
+  .insight-title{ font-size:15px; font-weight:700; }
+  .insight-body{ font-size:13px; color:var(--text); line-height:1.65; }
+  .insight-body .muted{ color:var(--muted); }
+
+  ol.action-list{ margin:0; padding-left:0; list-style:none; counter-reset:act; }
+  .action-item{
+    counter-increment:act; display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--border);
+  }
+  .action-item:last-child{ border-bottom:none; }
+  .action-item::before{
+    content: counter(act);
+    flex:0 0 26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
+    font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;
+    font-family:'Roboto Mono',monospace;
+  }
+  .action-item .txt{ font-size:13.5px; line-height:1.6; }
+  .action-item .txt b{ display:block; font-size:14px; margin-bottom:2px; }
+
+  .subtabs{ display:flex; gap:8px; margin-bottom:20px; }
+  .subtab-btn{
+    appearance:none; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600;
+    padding:7px 16px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--muted);
+  }
+  .subtab-btn.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .subpanel{ display:none; }
+  .subpanel.active{ display:block; animation:fade .2s ease; }
+
+  .estimate{ color:var(--accent); font-weight:600; }
+  .row-title{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:4px; }
+  .row-title h3{ font-size:15px; margin:0; }
+  .row-title span{ font-size:12px; color:var(--muted); }
+
+  @media (max-width:900px){
+    .kpi-row{ grid-template-columns:repeat(2,1fr); }
+    .grid-2, .grid-3, .market-row{ grid-template-columns:1fr; }
+    header, main{ padding-left:18px; padding-right:18px; }
+    nav.tabs{ padding-left:18px; padding-right:18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-row">
+    <div class="brand">Milimeal · Urbanside CX</div>
+    <div class="report-meta">작성일 <b>2026-07-28</b> · 데이터 추출 기준 <b>~2026-07-22 23:59 KST</b></div>
+  </div>
+  <div class="report-title">2주 정기 팀장 미팅 리포트</div>
+  <div class="report-meta">기준 기간 <b>2026-01-01 ~ 2026-07-22</b> (2026년 7월은 진행 중인 부분월, 실측 22일치) · 최근 2주 심층 구간 <b>2026-07-09 ~ 07-22</b></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="t1">01 전체개요</button>
+  <button class="tab-btn" data-tab="t2">02 트렌드</button>
+  <button class="tab-btn" data-tab="t3">03 제품별</button>
+  <button class="tab-btn" data-tab="t4">04 인사이트</button>
+</nav>
+
+<main>
+
+  <!-- ============ TAB 1: 전체개요 ============ -->
+  <section id="t1" class="panel active">
+
+    <div class="section-label">핵심 지표</div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-tag tag-accent">전체 문의량</span>
+        <div class="kpi-value">9,493<span style="font-size:13px;color:var(--muted);">건</span></div>
+        <div class="kpi-label">2026-01-01 ~ 07-22 (202일, 스팸/중복상담 태그 제외)</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag tag-kr">국내 / 일본 비중</span>
+        <div class="kpi-value">91.4<span style="font-size:13px;">%</span> <span style="color:var(--jp);font-size:16px;">/ 8.6%</span></div>
+        <div class="kpi-label">국내 8,673건 · 일본 820건</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag tag-green">어패럴 / 캠핑 비중</span>
+        <div class="kpi-value">7.9<span style="font-size:13px;">%</span> <span style="color:var(--muted);font-size:16px;">/ 92.1%</span></div>
+        <div class="kpi-label">제품 특정 가능 3,925건 기준(어패럴 312 · 캠핑 3,613). 제품 무관 일반문의 5,564건은 별도</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-tag tag-red">최근 2주 증감</span>
+        <div class="kpi-value">713<span style="font-size:13px;color:var(--muted);">건</span></div>
+        <div class="kpi-delta down">▼ 7.9% <span class="flat" style="font-weight:400;">(직전 2주 774건 대비)</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">최근 2주 핵심 요약</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="chart-title">국내</div>
+        <div class="kpi-value" style="font-size:22px;">598건</div>
+        <div class="kpi-delta down">▼ 9.8% (직전 2주 663건)</div>
+      </div>
+      <div class="card">
+        <div class="chart-title">일본</div>
+        <div class="kpi-value" style="font-size:22px;">115건</div>
+        <div class="kpi-delta up">▲ 3.6% (직전 2주 111건)</div>
+      </div>
+      <div class="card">
+        <div class="chart-title">캠핑 문의</div>
+        <div class="kpi-value" style="font-size:22px;">348건</div>
+        <div class="kpi-delta flat">◆ -0.9% (직전 2주 351건, 사실상 보합)</div>
+      </div>
+    </div>
+
+    <div class="section-label">채널 · 구성 비중</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="chart-title">국내 vs 일본</div>
+        <div class="chart-sub">2026-01 ~ 07-22 전체</div>
+        <canvas id="donutMarket" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="chart-title">제품군 구성</div>
+        <div class="chart-sub">어패럴 / 캠핑 / 일반문의(제품 무관)</div>
+        <canvas id="donutProduct" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="chart-title">인입 채널 믹스</div>
+        <div class="chart-sub">채팅(native) / 전화 / 이메일 / 앱</div>
+        <canvas id="donutChannel" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="section-label">처리 현황 요약</div>
+    <div class="market-row">
+      <div class="market-card">
+        <h4><span class="dot"></span>국내</h4>
+        <div class="mline"><span>중앙값 첫 응답 시간</span><span>4분</span></div>
+        <div class="mline"><span>중앙값 처리(종결) 시간</span><span>2.3시간</span></div>
+        <div class="mline"><span>채팅(native) 응답 · 종결</span><span>45분 · 2.8시간</span></div>
+        <div class="mline"><span>전화 종결까지</span><span>1.3시간</span></div>
+        <div class="mline"><span>이메일 응답 · 종결</span><span>8.0시간 · 3.6시간</span></div>
+      </div>
+      <div class="market-card jp">
+        <h4><span class="dot"></span>일본</h4>
+        <div class="mline"><span>중앙값 첫 응답 시간</span><span>8.8시간</span></div>
+        <div class="mline"><span>중앙값 처리(종결) 시간</span><span>12.6시간</span></div>
+        <div class="mline"><span>채팅(native) 응답 · 종결</span><span>5.8시간 · 11.7시간</span></div>
+        <div class="mline"><span>이메일 응답 · 종결</span><span>11.8시간 · 15.7시간</span></div>
+        <div class="mline"><span>이메일 채널 비중</span><span>91건 / 820건 (11%)</span></div>
+      </div>
+    </div>
+    <div class="note-box">
+      ⓘ <b>일본 처리시간 관련 안내:</b> 일본 문의는 메일 채널이 일부 포함되어 있어 응답/처리 시간 지표가 국내 대비 늦게 잡히는 구조적 특성이 있습니다. 다만 위 데이터상으로는 채팅(native) 채널만 비교해도 일본(5.8시간)이 국내(45분) 대비 느리게 나타나 채널 차이만으로는 완전히 설명되지 않는 부분이 있습니다 — CX 품질 저하로 단정하기보다는 시간대·인력 배치 구조 확인이 필요한 <span class="estimate">(추정)</span> 항목으로, "04 인사이트"에서 모니터링 항목으로 별도 언급합니다.
+    </div>
+    <div class="note-box">
+      티켓 상태 분포: 종결(closed) 65.0% · 자동태깅 후 미오픈(initial) 33.4% · 미응대(missed) 1.6%. initial 상태 티켓의 약 90%는 배송/제품문의 등 정상 태그가 부여되어 있어 봇/FAQ 자동 응대로 종결된 건으로 추정됩니다 <span class="estimate">(추정)</span>.
+    </div>
+
+  </section>
+
+  <!-- ============ TAB 2: 트렌드 ============ -->
+  <section id="t2" class="panel">
+
+    <div class="section-label">월별 문의 동향 (1월 ~ 현재)</div>
+    <div class="card">
+      <div class="chart-title">월별 인입 추이</div>
+      <div class="chart-sub">7월은 <b>진행 중(실측 부분값, 추정치 아님, 07-22 기준 22일치)</b>입니다</div>
+      <canvas id="lineMonthly" height="90"></canvas>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="card">
+        <div class="chart-title">[보정 비교] 동일 일수(1~22일) 기준</div>
+        <div class="chart-sub">7월 실측 22일치를 각 월의 1~22일 구간과 동일 조건으로 비교</div>
+        <table>
+          <tr><th>월</th><th class="num">1~22일 문의량</th><th class="num">7월 대비</th></tr>
+          <tr><td>5월</td><td class="num">1,076</td><td class="num"><span class="badge badge-up">▲ 12.4%</span></td></tr>
+          <tr><td>6월</td><td class="num">1,445</td><td class="num"><span class="badge badge-down">▼ 16.3%</span></td></tr>
+          <tr><td><b>7월(진행중)</b></td><td class="num"><b>1,209</b></td><td class="num">—</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="chart-title">[전월 전체 참고]</div>
+        <div class="chart-sub">완결된 월의 전체 실적 (부분월과 직접 비교 금지, 참고용)</div>
+        <table>
+          <tr><th>월</th><th class="num">월 전체 문의량</th></tr>
+          <tr><td>4월</td><td class="num">1,517</td></tr>
+          <tr><td>5월</td><td class="num">1,614</td></tr>
+          <tr><td>6월</td><td class="num">1,878</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="note-box">
+      7월(22일 실측)은 6월 동일 22일 구간 대비 16.3% 감소했지만, 5월 동일 구간 대비로는 12.4% 증가한 수준입니다. 6월이 연중 최고치(월 전체 1,878건)를 기록한 이후 조정되는 국면으로 보이며, 6월 급증 및 7월 조정의 구체 원인은 데이터상 계절/캠핑 성수기 관련 <span class="estimate">(추정)</span>이고 명확한 근거는 확인되지 않았습니다.
+    </div>
+
+    <div class="section-label">최근 2주 일자별 인입 추이 (2026-07-09 ~ 07-22)</div>
+    <div class="card">
+      <div class="chart-title">일별 문의 인입</div>
+      <div class="chart-sub">피크일: <b>7/13(월)</b> 94건, <b>7/20(월)</b> 109건</div>
+      <canvas id="barDaily" height="90"></canvas>
+    </div>
+    <div class="note-box">
+      <b>피크일 원인 분석:</b> 최근 2주 내 인입이 튄 날은 7/13(월)과 7/20(월) 두 차례로, 두 날 모두 <b>월요일</b>입니다. 2026년 6~7월 전체 요일별 평균을 보면 월요일 평균 인입(101.5건/일)이 화요일(78.5건) 대비 뚜렷하게 높아, 주말 동안 누적된 문의가 월요일에 한 번에 몰리는 <b>구조적 패턴</b>으로 판단됩니다. 피크일의 태그 구성(배송/배송일정, 텐트/이지벙커650, 배송/재입고문의 등)도 평상시 상위 태그 순서와 동일해 특정 이슈성 급증이 아닌 것으로 확인됩니다.
+    </div>
+
+    <div class="section-label">국내 vs 일본 트렌드</div>
+    <div class="card">
+      <div class="chart-title">월별 국내·일본 인입 비교</div>
+      <div class="chart-sub">7월은 부분월(22일 실측)</div>
+      <canvas id="barMarketTrend" height="90"></canvas>
+    </div>
+    <div class="note-box">
+      일본 문의는 1~3월 월평균 28건 수준이었으나, 4월부터 월 150~203건으로 <b>약 5~7배 급증</b>했고 이후 유지되고 있습니다. 원인은 데이터상 특정 마케팅 소스나 이벤트 시점과 직접 연결되는 근거가 확인되지 않아 <b>추정 원인 불명확, 확인 필요</b>합니다.
+    </div>
+
+    <div class="section-label">어패럴 vs 캠핑 트렌드</div>
+    <div class="card">
+      <div class="chart-title">월별 제품군 인입 비교</div>
+      <div class="chart-sub">7월은 부분월(22일 실측) · 제품 미특정 일반문의 제외</div>
+      <canvas id="barProductTrend" height="90"></canvas>
+    </div>
+    <div class="note-box">
+      어패럴 관련 문의는 1월 101건에서 7월(22일) 14건으로 지속 감소한 반면, 캠핑 관련 문의는 1월 179건에서 6월 744건까지 증가했습니다. 시즌성(어패럴 SS 시즌 종료, 캠핑 성수기 진입) 영향일 가능성이 있으나 이는 <span class="estimate">(추정)</span>이며 정확한 원인은 확인이 필요합니다.
+    </div>
+
+  </section>
+
+  <!-- ============ TAB 3: 제품별 ============ -->
+  <section id="t3" class="panel">
+
+    <div class="subtabs" data-group="t3">
+      <button class="subtab-btn active" data-sub="all">전체</button>
+      <button class="subtab-btn" data-sub="kr">국내</button>
+      <button class="subtab-btn" data-sub="jp">일본</button>
+    </div>
+
+    <!-- ===== 전체 ===== -->
+    <div class="subpanel active" data-group="t3" data-sub="all">
+      <div class="section-label">제품별 문의량 순위 (1월~현재, 상위 12개 · 국내+일본 합산)</div>
+      <div class="card">
+        <canvas id="barProductRank" height="110"></canvas>
+      </div>
+
+      <div class="section-label">제품별 문의 유형 분포</div>
+      <div class="card">
+        <div class="chart-title">상위 9개 제품 × 문의 유형 스택 바 (전체)</div>
+        <div class="chart-sub">배송 / 제품·사용법 문의 / 불량·AS / 교환·반품·취소 / 기타(상담프로세스) 태그 기준 집계</div>
+        <canvas id="stackProductType" height="110"></canvas>
+      </div>
+
+      <div class="section-label">최근 2주 내 특이 제품 하이라이트 (전체)</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-title"><h3>텐트 / 이지벙커650</h3><span>최다 인입 제품</span></div>
+          <table>
+            <tr><td>직전 2주</td><td class="num">185건</td></tr>
+            <tr><td>최근 2주</td><td class="num">149건 <span class="badge badge-down">▼19.5%</span></td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">전체 문의의 약 14%를 차지하는 압도적 1위 제품. "사유/불량주장" 태그가 직전 2주 2건 → 최근 2주 12건으로 급증(대부분 국내 발생, 국내 탭 참조).</div>
+        </div>
+        <div class="card">
+          <div class="row-title"><h3>기어 / 풀메쉬웨건</h3><span>불량·AS 비율 이례적으로 높음</span></div>
+          <table>
+            <tr><td>전체 언급(1~7월)</td><td class="num">110건</td></tr>
+            <tr><td>이 중 불량/AS 태그</td><td class="num">64건 (58.2%)</td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">전량 국내 발생(일본 언급 0건). 다른 주요 제품(3~34%) 대비 뚜렷하게 높은 비율입니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 국내 ===== -->
+    <div class="subpanel" data-group="t3" data-sub="kr">
+      <div class="section-label">제품별 문의량 순위 · 국내 (상위 12개)</div>
+      <div class="card">
+        <canvas id="barProductRankKR" height="110"></canvas>
+      </div>
+
+      <div class="section-label">제품별 문의 유형 분포 · 국내</div>
+      <div class="card">
+        <div class="chart-title">상위 9개 제품 × 문의 유형 스택 바 (국내)</div>
+        <canvas id="stackProductTypeKR" height="110"></canvas>
+      </div>
+
+      <div class="section-label">최근 2주 내 특이 제품 하이라이트 · 국내</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-title"><h3>텐트 / 이지벙커650</h3><span>불량주장 태그 급증</span></div>
+          <table>
+            <tr><td>직전 2주 불량주장 태그</td><td class="num">2건</td></tr>
+            <tr><td>최근 2주 불량주장 태그</td><td class="num">10건 <span class="badge badge-up">▲5배</span></td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">국내 이지벙커650 누적 불량/AS 비율은 5.4%(63/1,157건) 수준이나, 최근 2주 불량주장 태그만 5배 급증. 최다 판매 제품이라 확산 여부 우선 확인 필요.</div>
+        </div>
+        <div class="card">
+          <div class="row-title"><h3>텐트 / 스테고</h3><span>불량·AS 비율 22.5%</span></div>
+          <table>
+            <tr><td>국내 누적 언급</td><td class="num">275건</td></tr>
+            <tr><td>불량/AS 태그</td><td class="num">62건 (22.5%)</td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">이지캐빈프로(31.5%), 이지캐빈(25.4%)과 함께 국내 상위 제품 중 불량/AS 비율이 상대적으로 높은 그룹에 속합니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 일본 ===== -->
+    <div class="subpanel" data-group="t3" data-sub="jp">
+      <div class="section-label">제품별 문의량 순위 · 일본 (상위 6개)</div>
+      <div class="chart-sub" style="margin:-6px 0 12px;">일본은 제품 태그가 특정 텐트 라인에 집중되어 있어 상위 6개만 의미 있는 볼륨을 가짐</div>
+      <div class="card">
+        <canvas id="barProductRankJP" height="90"></canvas>
+      </div>
+
+      <div class="section-label">제품별 문의 유형 분포 · 일본</div>
+      <div class="card">
+        <div class="chart-title">상위 5개 제품 × 문의 유형 스택 바 (일본)</div>
+        <canvas id="stackProductTypeJP" height="90"></canvas>
+      </div>
+
+      <div class="section-label">최근 2주 내 특이 제품 하이라이트 · 일본</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-title"><h3>텐트 / 스테고</h3><span>5월부터 급부상</span></div>
+          <table>
+            <tr><td>2~4월 월평균</td><td class="num">약 1건</td></tr>
+            <tr><td>5월</td><td class="num">54건</td></tr>
+            <tr><td>6월</td><td class="num">36건</td></tr>
+            <tr><td>7월(22일)</td><td class="num">23건</td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">일본에서 스테고 언급이 5월부터 갑자기 급증해 현재 일본 내 2위 제품(누적 123건)입니다. 신규 판매/노출 채널 오픈 가능성이 있으나 <span class="estimate">(추정)</span>이며 근거 확인이 필요합니다.</div>
+        </div>
+        <div class="card">
+          <div class="row-title"><h3>텐트 / 이지벙커650</h3><span>7월 들어 재급증</span></div>
+          <table>
+            <tr><td>5월 1~22일</td><td class="num">35건</td></tr>
+            <tr><td>6월 1~22일</td><td class="num">32건</td></tr>
+            <tr><td>7월 1~22일</td><td class="num">84건 <span class="badge badge-up">▲163%</span></td></tr>
+          </table>
+          <div class="note-box" style="margin-top:10px;">동일 22일 구간 기준 6월 대비 2.6배 급증. 다만 불량/AS 태그 비율은 낮게 유지(누적 1.9%)되어 있어 <b>관심/문의 증가형</b>으로 보이며 품질 이슈로 인한 급증은 아닌 것으로 판단됩니다.</div>
+        </div>
+      </div>
+      <div class="note-box">
+        일본에서는 기어(풀메쉬웨건 등)·어패럴 문의가 사실상 없고(각 0~1건), 텐트 3종(이지벙커650·스테고·이지벙커440)에 문의가 78% 집중되어 있습니다. 또한 동일 제품 기준 불량/AS 태그 비율이 일본이 국내보다 낮게 나타나는데(예: 이지벙커650 국내 5.4% vs 일본 1.9%, 스테고 국내 22.5% vs 일본 5.5%), 이는 실제 품질 차이인지 태깅/신고 관행 차이인지 데이터만으로는 단정할 수 없어 <b>확인 필요</b> 항목으로 남겨둡니다.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ TAB 4: 인사이트 ============ -->
+  <section id="t4" class="panel">
+
+    <div class="subtabs" data-group="t4">
+      <button class="subtab-btn active" data-sub="all">전체</button>
+      <button class="subtab-btn" data-sub="kr">국내</button>
+      <button class="subtab-btn" data-sub="jp">일본</button>
+    </div>
+
+    <!-- ===== 전체 공통 ===== -->
+    <div class="subpanel active" data-group="t4" data-sub="all">
+      <div class="section-label">시장 공통 핵심 이슈</div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-high">🟠 HIGH</span><span class="insight-title">이지벙커650(최다 판매 제품) 불량주장 태그 급증 — 국내 중심</span></div>
+        <div class="insight-body">전체 기준 "사유/불량주장" 태그가 직전 2주 2건 → 최근 2주 12건으로 6배 증가했고, 이 중 10건이 국내에서 발생했습니다(일본은 0→2건). 최다 판매 제품이라는 점에서 확산 여부를 우선 확인할 필요가 있습니다. 시장별 상세는 "국내" 탭 참조.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">국내·일본 처리시간 격차 지속</span></div>
+        <div class="insight-body">일본 문의는 메일 채널이 일부 포함되어 국내 대비 처리시간이 늦게 잡히는 구조적 특성이 있습니다. 다만 채팅(native) 채널만 비교해도 일본(5.8시간)이 국내(45분) 대비 느려 채널 차이만으로 완전히 설명되지는 않습니다. CX 품질 저하로 단정할 근거는 없으며 <span class="estimate">(추정)</span> 구조적 요인 확인이 필요합니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">어패럴 문의 지속 감소, 캠핑 비중 확대</span></div>
+        <div class="insight-body">어패럴 문의가 1월 101건 → 7월(22일) 14건으로 7개월 연속 감소한 반면, 캠핑 문의는 같은 기간 크게 증가했습니다. 시즌성 요인 가능성이 높으나 <span class="estimate">(추정)</span>이며 정확한 원인은 확인이 필요합니다.</div>
+      </div>
+
+      <div class="section-label">리스크 요인 (반복성 · 확산 가능성 우선)</div>
+      <table>
+        <tr><th>리스크</th><th>시장</th><th>반복성</th><th>확산 가능성</th><th>근거</th></tr>
+        <tr><td>이지벙커650 불량주장 증가</td><td class="num">국내 중심</td><td class="num">중</td><td class="num">중~높음</td><td>최상위 판매 제품, 최근 2주 5배 증가(국내)</td></tr>
+        <tr><td>풀메쉬웨건 AS 비율</td><td class="num">국내 전용</td><td class="num">높음(누적)</td><td class="num">낮음(저볼륨)</td><td>58.2% 불량/AS 태그, 7개월 지속, 일본 언급 0건</td></tr>
+        <tr><td>일본 채팅 응답 지연</td><td class="num">일본</td><td class="num">높음(구조)</td><td class="num">낮음</td><td>채널 무관 공통 지연 패턴</td></tr>
+        <tr><td>일본 문의량 급증 원인 불명</td><td class="num">일본</td><td class="num">지속중</td><td class="num">중</td><td>4월 이후 월 5~7배 수준 유지</td></tr>
+      </table>
+
+      <div class="section-label">이월 리스크 & 다음 2주 액션 제안</div>
+      <div class="card">
+        <ol class="action-list">
+          <li class="action-item"><div class="txt"><b>[국내] 이지벙커650 불량주장/누수 건 상세 검토</b>동일 생산 로트/배치 여부 확인, 반복 시 QC 부서 공유</div></li>
+          <li class="action-item"><div class="txt"><b>[국내] 풀메쉬웨건 AS 사유 로그 표본 검토</b>구체 파손/불량 부위 패턴 확인 및 부자재 품질 재점검 요청</div></li>
+          <li class="action-item"><div class="txt"><b>[일본] 채팅 채널 응답 SLA 별도 트래킹</b>메일 제외 순수 채팅 응답시간을 KPI로 분리 관리, 인력 배치 재검토</div></li>
+          <li class="action-item"><div class="txt"><b>[일본] 스테고·이지벙커650 급증 원인 확인</b>마케팅팀과 5월 이후 일본향 신규 채널/프로모션 여부 교차 확인</div></li>
+          <li class="action-item"><div class="txt"><b>[공통] 이지벙커650 / 스테고 재입고문의 대응 강화</b>재입고 일정 사전 안내 문구·FAQ 보강으로 반복 문의 감소 유도</div></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- ===== 국내 ===== -->
+    <div class="subpanel" data-group="t4" data-sub="kr">
+      <div class="section-label">국내 핵심 이슈</div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-high">🟠 HIGH</span><span class="insight-title">이지벙커650 불량주장 태그 국내 5배 급증</span></div>
+        <div class="insight-body">국내 <b>텐트/이지벙커650</b>의 "사유/불량주장" 태그가 직전 2주 2건 → 최근 2주 10건으로 급증했습니다("이슈/누수" 동반 2건 포함). 국내 누적 불량/AS 비율은 5.4%(63/1,157건)로 평상시엔 안정적이었으나 최근 추세는 모니터링이 필요합니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-high">🟠 HIGH</span><span class="insight-title">풀메쉬웨건 불량/AS 비율 구조적으로 높음(국내 전용 이슈)</span></div>
+        <div class="insight-body">1~7월 누적 기준 <b>기어/풀메쉬웨건</b>(전량 국내 발생)의 불량·AS 태그 비중이 58.2%(64/110건)로, 다른 국내 주요 제품(3~34%) 대비 확연히 높습니다. 장기간 반복되는 패턴이라는 점에서 부자재/생산 품질 확인이 필요합니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">이지캐빈프로 · 이지캐빈 불량/AS 비율도 상대적으로 높음</span></div>
+        <div class="insight-body">국내 기준 이지캐빈프로 31.5%(56/178건), 이지캐빈 25.4%(34/134건), 스테고 22.5%(62/275건)로 상위 제품 대비 불량/AS 비율이 높은 그룹을 형성하고 있습니다. 절대 건수는 크지 않으나 함께 모니터링이 필요합니다.</div>
+      </div>
+
+      <div class="section-label">국내 리스크 요약</div>
+      <table>
+        <tr><th>제품</th><th class="num">누적 언급</th><th class="num">불량/AS 비율</th><th>비고</th></tr>
+        <tr><td>기어/풀메쉬웨건</td><td class="num">110</td><td class="num">58.2%</td><td>구조적 고비율, 부자재 확인 필요</td></tr>
+        <tr><td>텐트/이지캐빈프로</td><td class="num">178</td><td class="num">31.5%</td><td>모니터링</td></tr>
+        <tr><td>텐트/이지캐빈</td><td class="num">134</td><td class="num">25.4%</td><td>모니터링</td></tr>
+        <tr><td>텐트/스테고</td><td class="num">275</td><td class="num">22.5%</td><td>모니터링</td></tr>
+        <tr><td>텐트/이지벙커650</td><td class="num">1,157</td><td class="num">5.4%</td><td>최근 2주 불량주장 급증 별도 확인</td></tr>
+      </table>
+
+      <div class="section-label">국내 다음 2주 액션 제안</div>
+      <div class="card">
+        <ol class="action-list">
+          <li class="action-item"><div class="txt"><b>이지벙커650 불량주장 10건 표본 검토</b>생산 로트/배치 공통점 확인, 필요 시 QC 공유</div></li>
+          <li class="action-item"><div class="txt"><b>풀메쉬웨건 AS 로그 원인 분석</b>파손 부위·불량 유형 패턴화, 부자재 공급처 재점검 요청</div></li>
+          <li class="action-item"><div class="txt"><b>이지캐빈프로/이지캐빈 AS 사유 표본 확인</b>고비율 원인이 특정 시기·배치에 국한되는지 확인</div></li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- ===== 일본 ===== -->
+    <div class="subpanel" data-group="t4" data-sub="jp">
+      <div class="section-label">일본 핵심 이슈</div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">일본 문의량 4월 이후 5~7배 급증, 원인 불명확</span></div>
+        <div class="insight-body">일본 문의는 1~3월 월 17~35건에서 4월부터 월 150~203건으로 급증한 뒤 유지되고 있습니다. 특정 마케팅 소스·이벤트·제품 이슈와 연결되는 근거는 데이터상 확인되지 않았습니다. <b>추정 원인 불명확, 확인 필요</b> — 마케팅/CS 채널 담당자 확인 권장.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">텐트/스테고, 일본에서 5월부터 급부상</span></div>
+        <div class="insight-body">2~4월 월평균 약 1건에 불과하던 일본 내 스테고 언급이 5월 54건으로 급증, 6월 36건·7월(22일) 23건으로 이어지며 현재 일본 내 문의량 2위 제품(누적 123건)입니다. 신규 판매채널/프로모션 가능성이 있으나 <span class="estimate">(추정)</span>이며 확인이 필요합니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">이지벙커650, 일본 7월 재급증</span></div>
+        <div class="insight-body">동일 22일 구간 기준 5월 35건, 6월 32건이던 일본 내 이지벙커650 언급이 7월 84건으로 2.6배 급증했습니다. 다만 불량/AS 태그 비율은 1.9%로 낮게 유지되어 품질 이슈가 아닌 <b>관심/구매 문의 증가형</b>으로 판단됩니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">채팅(native) 채널에서도 일본 응답 지연</span></div>
+        <div class="insight-body">일본 처리시간이 국내 대비 늦게 나오는 데는 메일 채널 포함이라는 구조적 특성이 있습니다. 다만 채팅(native)만 비교해도 일본 5.8시간 vs 국내 45분으로 격차가 있어, CX 품질 저하로 단정할 근거는 없으나 <span class="estimate">(추정)</span> 시간대·인력 배치 구조 확인이 필요합니다.</div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head"><span class="sev sev-monitor">🟡 MONITOR</span><span class="insight-title">동일 제품 불량/AS 태그 비율, 일본이 국내보다 낮음</span></div>
+        <div class="insight-body">이지벙커650(국내 5.4% vs 일본 1.9%), 스테고(국내 22.5% vs 일본 5.5%) 등 동일 제품에서 일본의 불량/AS 태그 비율이 국내보다 낮게 나타납니다. 실제 품질 차이인지, 태깅/신고 관행(언어 장벽 등)의 차이인지 데이터만으로는 판단할 수 없어 <b>확인 필요</b> 항목입니다.</div>
+      </div>
+
+      <div class="section-label">일본 다음 2주 액션 제안</div>
+      <div class="card">
+        <ol class="action-list">
+          <li class="action-item"><div class="txt"><b>일본향 문의 급증 원인 확인</b>마케팅팀과 4월(전체) 및 5월(스테고) 시점 캠페인/채널 변경 여부 교차 확인</div></li>
+          <li class="action-item"><div class="txt"><b>일본 채팅 채널 SLA 별도 관리</b>메일 제외 순수 채팅 응답시간을 KPI로 분리, 인력 배치 재검토</div></li>
+          <li class="action-item"><div class="txt"><b>일본 AS/불량 태깅 프로세스 점검</b>국내 대비 낮은 태깅 비율이 실제 품질 차이인지 상담 프로세스 차이인지 표본 확인</div></li>
+        </ol>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+Chart.defaults.font.family = "'IBM Plex Sans KR', sans-serif";
+Chart.defaults.color = '#7a8291';
+Chart.defaults.borderColor = '#e2e5eb';
+
+const COLORS = { kr:'#2f6fed', jp:'#e8593c', accent:'#6a4cf5', green:'#1fa972', yellow:'#d9a71e', red:'#e0394b', orange:'#e6742f', muted:'#c7cbd4' };
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Subtabs (전체/국내/일본 within Tab3, Tab4)
+document.querySelectorAll('.subtab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const group = btn.closest('.subtabs').dataset.group;
+    document.querySelectorAll(`.subtab-btn`).forEach(b=>{
+      if (b.closest('.subtabs').dataset.group === group) b.classList.remove('active');
+    });
+    document.querySelectorAll(`.subpanel[data-group="${group}"]`).forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`.subpanel[data-group="${group}"][data-sub="${btn.dataset.sub}"]`).classList.add('active');
+  });
+});
+
+// Donut: KR vs JP
+new Chart(document.getElementById('donutMarket'), {
+  type:'doughnut',
+  data:{ labels:['국내','일본'], datasets:[{ data:[8673,820], backgroundColor:[COLORS.kr, COLORS.jp], borderWidth:0 }] },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, cutout:'62%' }
+});
+
+// Donut: product group
+new Chart(document.getElementById('donutProduct'), {
+  type:'doughnut',
+  data:{ labels:['캠핑','일반문의(제품무관)','어패럴'], datasets:[{ data:[3617,5564,312], backgroundColor:[COLORS.green, COLORS.muted, COLORS.accent], borderWidth:0 }] },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, cutout:'62%' }
+});
+
+// Donut: channel mix
+new Chart(document.getElementById('donutChannel'), {
+  type:'doughnut',
+  data:{ labels:['채팅(native)','전화','이메일','앱'], datasets:[{ data:[6092,2998,310,93], backgroundColor:[COLORS.accent, COLORS.kr, COLORS.orange, COLORS.yellow], borderWidth:0 }] },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, cutout:'62%' }
+});
+
+// Line: monthly trend
+new Chart(document.getElementById('lineMonthly'), {
+  type:'line',
+  data:{
+    labels:['1월','2월','3월','4월','5월','6월','7월(진행중·22일)'],
+    datasets:[{
+      label:'월별 문의량',
+      data:[1120,1017,1138,1517,1614,1878,1209],
+      borderColor: COLORS.accent,
+      backgroundColor:'rgba(106,76,245,.08)',
+      pointBackgroundColor: (ctx)=> ctx.dataIndex===6 ? COLORS.orange : COLORS.accent,
+      pointRadius:5, tension:.3, fill:true
+    }]
+  },
+  options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, x:{ grid:{ display:false } } } }
+});
+
+// Bar: daily last 2 weeks
+new Chart(document.getElementById('barDaily'), {
+  type:'bar',
+  data:{
+    labels:['7/9(목)','7/10(금)','7/11(토)','7/12(일)','7/13(월)','7/14(화)','7/15(수)','7/16(목)','7/17(금)','7/18(토)','7/19(일)','7/20(월)','7/21(화)','7/22(수)'],
+    datasets:[{
+      label:'일별 문의량',
+      data:[45,49,17,18,94,55,52,32,20,24,32,109,76,90],
+      backgroundColor:(ctx)=> [4,11].includes(ctx.dataIndex) ? COLORS.orange : COLORS.accent,
+      borderRadius:4
+    }]
+  },
+  options:{ plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, x:{ grid:{ display:false } } } }
+});
+
+// Bar: market monthly trend
+new Chart(document.getElementById('barMarketTrend'), {
+  type:'bar',
+  data:{
+    labels:['1월','2월','3월','4월','5월','6월','7월(22일)'],
+    datasets:[
+      { label:'국내', data:[1085,1000,1106,1367,1415,1675,1025], backgroundColor:COLORS.kr, borderRadius:4 },
+      { label:'일본', data:[35,17,32,150,199,203,184], backgroundColor:COLORS.jp, borderRadius:4 }
+    ]
+  },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, x:{ grid:{ display:false } } } }
+});
+
+// Bar: apparel vs camping monthly
+new Chart(document.getElementById('barProductTrend'), {
+  type:'bar',
+  data:{
+    labels:['1월','2월','3월','4월','5월','6월','7월(22일)'],
+    datasets:[
+      { label:'어패럴', data:[101,59,59,33,29,17,14], backgroundColor:COLORS.accent, borderRadius:4 },
+      { label:'캠핑', data:[179,179,373,741,827,744,570], backgroundColor:COLORS.green, borderRadius:4 }
+    ]
+  },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }, scales:{ y:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, x:{ grid:{ display:false } } } }
+});
+
+// Bar: product ranking
+new Chart(document.getElementById('barProductRank'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','이지벙커440','스테고','이지트레인프로','이지캐빈프로','이지벙커','이지캐빈','풀메쉬웨건','이지팝','안킬로','차박텐트','델타폴'],
+    datasets:[{
+      label:'문의량(1~7월)',
+      data:[1345,444,371,187,173,159,126,110,105,83,75,58],
+      backgroundColor: COLORS.accent, borderRadius:4
+    }]
+  },
+  options:{ indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, y:{ grid:{ display:false } } } }
+});
+
+// Stacked bar: product x type (전체)
+new Chart(document.getElementById('stackProductType'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','이지벙커440','스테고','이지트레인프로','이지캐빈프로','이지벙커','이지캐빈','풀메쉬웨건','이지팝'],
+    datasets:[
+      { label:'배송', data:[758,243,80,80,60,66,57,28,63], backgroundColor: COLORS.kr },
+      { label:'제품/사용법 문의', data:[321,163,140,57,42,39,30,6,37], backgroundColor: COLORS.accent },
+      { label:'불량/AS', data:[68,11,70,24,59,28,34,64,7], backgroundColor: COLORS.red },
+      { label:'교환/반품/취소', data:[73,25,36,10,12,5,3,10,2], backgroundColor: COLORS.orange },
+      { label:'기타(상담프로세스)', data:[175,46,84,27,20,28,12,16,4], backgroundColor: COLORS.muted }
+    ]
+  },
+  options:{
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+    scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:{ color:'#eef0f4' } } }
+  }
+});
+
+// Bar: product ranking KR
+new Chart(document.getElementById('barProductRankKR'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','이지벙커440','스테고','이지트레인프로','이지캐빈프로','이지벙커','이지캐빈','풀메쉬웨건','이지팝','안킬로','차박텐트','델타폴'],
+    datasets:[{ label:'문의량(국내, 1~7월)', data:[1093,341,248,185,153,151,125,110,105,77,72,58], backgroundColor: COLORS.kr, borderRadius:4 }]
+  },
+  options:{ indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, y:{ grid:{ display:false } } } }
+});
+
+// Stacked bar: product x type (국내)
+new Chart(document.getElementById('stackProductTypeKR'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','이지벙커440','스테고','이지트레인프로','이지캐빈프로','이지벙커','이지캐빈','풀메쉬웨건','이지팝'],
+    datasets:[
+      { label:'배송', data:[681,204,36,80,52,66,56,28,63], backgroundColor: COLORS.kr },
+      { label:'제품/사용법 문의', data:[219,104,76,55,36,33,29,6,37], backgroundColor: COLORS.accent },
+      { label:'불량/AS', data:[63,8,62,24,56,27,34,64,7], backgroundColor: COLORS.red },
+      { label:'교환/반품/취소', data:[56,21,28,10,11,5,3,10,2], backgroundColor: COLORS.orange },
+      { label:'기타(상담프로세스)', data:[119,34,64,27,15,27,12,16,4], backgroundColor: COLORS.muted }
+    ]
+  },
+  options:{
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+    scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:{ color:'#eef0f4' } } }
+  }
+});
+
+// Bar: product ranking JP
+new Chart(document.getElementById('barProductRankJP'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','스테고','이지벙커440','이지캐빈프로','이지벙커','안킬로'],
+    datasets:[{ label:'문의량(일본, 1~7월)', data:[252,123,103,20,8,6], backgroundColor: COLORS.jp, borderRadius:4 }]
+  },
+  options:{ indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:{ beginAtZero:true, grid:{ color:'#eef0f4' } }, y:{ grid:{ display:false } } } }
+});
+
+// Stacked bar: product x type (일본)
+new Chart(document.getElementById('stackProductTypeJP'), {
+  type:'bar',
+  data:{
+    labels:['이지벙커650','스테고','이지벙커440','이지캐빈프로','이지벙커'],
+    datasets:[
+      { label:'배송', data:[77,44,39,8,0], backgroundColor: COLORS.kr },
+      { label:'제품/사용법 문의', data:[102,64,59,6,6], backgroundColor: COLORS.accent },
+      { label:'불량/AS', data:[5,8,3,3,1], backgroundColor: COLORS.red },
+      { label:'교환/반품/취소', data:[17,8,4,1,0], backgroundColor: COLORS.orange },
+      { label:'기타(상담프로세스)', data:[56,20,12,5,1], backgroundColor: COLORS.muted }
+    ]
+  },
+  options:{
+    plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+    scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:{ color:'#eef0f4' } } }
+  }
+});
+</script>
+
+</body>
+</html>
